@@ -1,20 +1,35 @@
 import React, { useState } from 'react';
 import './LoginPage.css';
 
-const LoginPage = ({ onLogin, onSwitchToRegister }) => {
+const LoginPage = ({ onLogin, onRegister }) => {
+  const [isLogin, setIsLogin] = useState(true);
   const [formData, setFormData] = useState({
+    name: '',
     email: '',
     password: ''
   });
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // В реальном приложении здесь был бы запрос к API
-    onLogin({
-      id: 1,
-      name: 'Алексей Петров',
-      email: formData.email
-    });
+    
+    if (isLogin) {
+      // Для входа отправляем объект с email и password
+      const loginData = {
+        email: formData.email,
+        password: formData.password
+      };
+      console.log('Отправка данных для входа:', loginData);
+      onLogin(loginData);
+    } else {
+      // Для регистрации отправляем объект с name, email и password
+      const registerData = {
+        name: formData.name,
+        email: formData.email,
+        password: formData.password
+      };
+      console.log('Отправка данных для регистрации:', registerData);
+      onRegister(registerData);
+    }
   };
 
   const handleChange = (e) => {
@@ -29,10 +44,25 @@ const LoginPage = ({ onLogin, onSwitchToRegister }) => {
       <div className="login-container">
         <div className="login-header">
           <h1>SkillMap</h1>
-          <p>Войдите в свой аккаунт</p>
+          <p>{isLogin ? 'Войдите в свой аккаунт' : 'Создайте новый аккаунт'}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="login-form">
+          {!isLogin && (
+            <div className="form-group">
+              <label htmlFor="name">Имя</label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                placeholder="Ваше имя"
+                required={!isLogin}
+              />
+            </div>
+          )}
+
           <div className="form-group">
             <label htmlFor="email">Email</label>
             <input
@@ -60,19 +90,19 @@ const LoginPage = ({ onLogin, onSwitchToRegister }) => {
           </div>
 
           <button type="submit" className="login-btn">
-            Войти
+            {isLogin ? 'Войти' : 'Зарегистрироваться'}
           </button>
         </form>
 
         <div className="login-footer">
           <p>
-            Нет аккаунта?{' '}
+            {isLogin ? 'Нет аккаунта?' : 'Уже есть аккаунт?'}{' '}
             <button 
               type="button" 
               className="link-btn"
-              onClick={onSwitchToRegister}
+              onClick={() => setIsLogin(!isLogin)}
             >
-              Зарегистрироваться
+              {isLogin ? 'Зарегистрироваться' : 'Войти'}
             </button>
           </p>
         </div>

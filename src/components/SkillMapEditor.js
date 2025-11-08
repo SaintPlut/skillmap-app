@@ -5,46 +5,52 @@ const SkillMapEditor = ({ map, onSave, onCancel }) => {
   const [formData, setFormData] = useState({
     title: map?.title || '',
     description: map?.description || '',
-    nodes: map?.nodes || []
   });
 
+  const [nodes, setNodes] = useState(map?.nodes || []);
   const [newNode, setNewNode] = useState({
     title: '',
     description: '',
-    parentId: null
   });
 
   const handleSave = () => {
-    onSave(formData);
+    // Подготавливаем данные для сохранения
+    const saveData = {
+      title: formData.title.trim(),
+      description: formData.description.trim(),
+    };
+
+    // Проверяем обязательные поля
+    if (!saveData.title) {
+      alert('Название карты обязательно для заполнения');
+      return;
+    }
+
+    onSave(saveData);
   };
 
   const addNode = () => {
-    if (!newNode.title.trim()) return;
+    if (!newNode.title.trim()) {
+      alert('Название навыка обязательно');
+      return;
+    }
 
     const node = {
-      id: Date.now(), // Временный ID
-      ...newNode,
+      id: Date.now(), // Временный ID для фронтенда
+      title: newNode.title.trim(),
+      description: newNode.description.trim(),
       progress: 0,
-      children: []
     };
 
-    setFormData({
-      ...formData,
-      nodes: [...formData.nodes, node]
-    });
-
+    setNodes([...nodes, node]);
     setNewNode({
       title: '',
       description: '',
-      parentId: null
     });
   };
 
   const removeNode = (nodeId) => {
-    setFormData({
-      ...formData,
-      nodes: formData.nodes.filter(node => node.id !== nodeId)
-    });
+    setNodes(nodes.filter(node => node.id !== nodeId));
   };
 
   return (
@@ -64,12 +70,13 @@ const SkillMapEditor = ({ map, onSave, onCancel }) => {
       <div className="editor-content">
         <div className="form-section">
           <div className="form-group">
-            <label>Название карты</label>
+            <label>Название карты *</label>
             <input
               type="text"
               value={formData.title}
               onChange={(e) => setFormData({...formData, title: e.target.value})}
               placeholder="Например: Frontend Development"
+              required
             />
           </div>
 
@@ -85,21 +92,23 @@ const SkillMapEditor = ({ map, onSave, onCancel }) => {
         </div>
 
         <div className="nodes-section">
-          <h3>Навыки</h3>
+          <h3>Навыки ({nodes.length})</h3>
           
           <div className="add-node-form">
             <div className="form-row">
               <input
                 type="text"
-                placeholder="Название навыка"
+                placeholder="Название навыка *"
                 value={newNode.title}
                 onChange={(e) => setNewNode({...newNode, title: e.target.value})}
+                onKeyPress={(e) => e.key === 'Enter' && addNode()}
               />
               <input
                 type="text"
                 placeholder="Описание"
                 value={newNode.description}
                 onChange={(e) => setNewNode({...newNode, description: e.target.value})}
+                onKeyPress={(e) => e.key === 'Enter' && addNode()}
               />
               <button className="btn btn-primary" onClick={addNode}>
                 Добавить
@@ -107,22 +116,28 @@ const SkillMapEditor = ({ map, onSave, onCancel }) => {
             </div>
           </div>
 
-          <div className="nodes-list">
-            {formData.nodes.map(node => (
-              <div key={node.id} className="node-item">
-                <div className="node-info">
-                  <strong>{node.title}</strong>
-                  {node.description && <span> - {node.description}</span>}
+          {nodes.length > 0 ? (
+            <div className="nodes-list">
+              {nodes.map(node => (
+                <div key={node.id} className="node-item">
+                  <div className="node-info">
+                    <strong>{node.title}</strong>
+                    {node.description && <span> - {node.description}</span>}
+                  </div>
+                  <button 
+                    className="btn btn-danger"
+                    onClick={() => removeNode(node.id)}
+                  >
+                    Удалить
+                  </button>
                 </div>
-                <button 
-                  className="btn btn-danger"
-                  onClick={() => removeNode(node.id)}
-                >
-                  Удалить
-                </button>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="no-nodes">
+              <p>Пока нет добавленных навыков. Навыки можно будет добавить после создания карты.</p>
+            </div>
+          )}
         </div>
       </div>
     </div>

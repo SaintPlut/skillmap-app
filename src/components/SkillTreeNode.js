@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import ProgressBar from './ProgressBar';
 import './SkillTreeNode.css';
 
-const SkillTreeNode = ({ node, allNodes, level = 0 }) => {
+const SkillTreeNode = ({ node, allNodes = [], level = 0, onUpdateProgress }) => {
   const [isExpanded, setIsExpanded] = useState(true);
   
-  const children = allNodes.filter(n => n.parentId === node.id);
+  // Гарантируем, что allNodes - это массив
+  const nodes = Array.isArray(allNodes) ? allNodes : [];
+  const children = nodes.filter(n => n.parentId === node.id);
   const hasChildren = children.length > 0;
 
   const handleToggle = () => {
@@ -14,17 +16,27 @@ const SkillTreeNode = ({ node, allNodes, level = 0 }) => {
     }
   };
 
+  const handleProgressChange = (newProgress) => {
+    if (onUpdateProgress && node.id) {
+      onUpdateProgress(node.id, newProgress);
+    }
+  };
+
   return (
     <div className="skill-tree-node" style={{ marginLeft: level * 20 }}>
-      <div className="skill-tree-node__header" onClick={handleToggle}>
+      <div className={`skill-tree-node__header ${hasChildren ? 'has-children' : ''}`} onClick={handleToggle}>
         <div className="skill-tree-node__info">
           <span className="skill-tree-node__toggle">
             {hasChildren && (isExpanded ? '▼' : '►')}
           </span>
-          <span className="skill-tree-node__title">{node.title}</span>
+          <span className="skill-tree-node__title">{node.title || 'Без названия'}</span>
           {!hasChildren && <span className="skill-tree-node__spacer"></span>}
         </div>
-        <ProgressBar progress={node.progress} size="small" />
+        <ProgressBar 
+          progress={node.progress || 0} 
+          size="small"
+          onChange={handleProgressChange}
+        />
       </div>
       
       {node.description && (
@@ -39,8 +51,9 @@ const SkillTreeNode = ({ node, allNodes, level = 0 }) => {
             <SkillTreeNode
               key={child.id}
               node={child}
-              allNodes={allNodes}
+              allNodes={nodes}
               level={level + 1}
+              onUpdateProgress={onUpdateProgress}
             />
           ))}
         </div>
