@@ -1,0 +1,74 @@
+.dashboard {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.dashboard__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.dashboard__header h1 {
+  color: #333;
+  font-size: 2rem;
+}
+
+.dashboard__user {
+  color: #666;
+  font-size: 1.1rem;
+}
+
+.maps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.map-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid #e0e0e0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.map-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+  border-color: #4CAF50;
+}
+
+.map-card__title {
+  color: #333;
+  margin-bottom: 8px;
+  font-size: 1.3rem;
+}
+
+.map-card__description {
+  color: #666;
+  margin-bottom: 15px;
+  line-height: 1.4;
+}
+
+.map-card__meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: #888;
+}
+
+.dashboard__empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+}
+
+.dashboard__empty h2 {
+  margin-bottom: 10px;
+}
