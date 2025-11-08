@@ -34,43 +34,22 @@ function App() {
     }
   };
 
-  const handleLogin = async (loginData) => {
+  const handleRegister = async (registerData) => {
   try {
-    console.log('Попытка входа с данными:', loginData);
+    console.log('🔄 handleRegister called');
+    console.log('📦 registerData:', registerData);
+    console.log('📦 Type:', typeof registerData);
+    console.log('📦 Is array:', Array.isArray(registerData));
+    console.log('📦 Keys:', Object.keys(registerData));
     
-    // Проверяем, что данные в правильном формате
-    if (!loginData.email || !loginData.password) {
-      alert('Email и пароль обязательны для заполнения');
-      return;
-    }
-
-    const result = await api.loginUser(loginData);
-    console.log('Результат входа:', result);
-    
-    if (result.user) {
-      setUser(result.user);
-      setCurrentPage('dashboard');
-    } else {
-      alert(result.error || 'Ошибка входа');
-    }
-  } catch (error) {
-    console.error('Ошибка входа:', error);
-    alert(`Ошибка при входе в систему: ${error.message}`);
-  }
-};
-
-const handleRegister = async (registerData) => {
-  try {
-    console.log('Попытка регистрации с данными:', registerData);
-    
-    // Проверяем, что данные в правильном формате
+    // Проверяем что данные корректны
     if (!registerData.name || !registerData.email || !registerData.password) {
       alert('Все поля обязательны для заполнения');
       return;
     }
 
     const result = await api.registerUser(registerData);
-    console.log('Результат регистрации:', result);
+    console.log('✅ Register result:', result);
     
     if (result.user) {
       setUser(result.user);
@@ -79,8 +58,36 @@ const handleRegister = async (registerData) => {
       alert(result.error || 'Ошибка регистрации');
     }
   } catch (error) {
-    console.error('Ошибка регистрации:', error);
+    console.error('❌ Register error:', error);
     alert(`Ошибка при регистрации: ${error.message}`);
+  }
+};
+
+const handleLogin = async (loginData) => {
+  try {
+    console.log('🔄 handleLogin called');
+    console.log('📦 loginData:', loginData);
+    console.log('📦 Type:', typeof loginData);
+    console.log('📦 Is array:', Array.isArray(loginData));
+    console.log('📦 Keys:', Object.keys(loginData));
+    
+    if (!loginData.email || !loginData.password) {
+      alert('Email и пароль обязательны для заполнения');
+      return;
+    }
+
+    const result = await api.loginUser(loginData);
+    console.log('✅ Login result:', result);
+    
+    if (result.user) {
+      setUser(result.user);
+      setCurrentPage('dashboard');
+    } else {
+      alert(result.error || 'Ошибка входа');
+    }
+  } catch (error) {
+    console.error('❌ Login error:', error);
+    alert(`Ошибка при входе: ${error.message}`);
   }
 };
 
